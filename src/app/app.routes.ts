@@ -38,10 +38,12 @@ export const routes: Routes = [
     component: PlannedConcerts,
     canActivate: [authGuard],
   },
+
   {
     path: 'privacy',
     component: Privacy,
   },
+
   {
     path: 'terms',
     component: Terms,

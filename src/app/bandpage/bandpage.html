@@ -1,36 +1,104 @@
-<section class="hero">
-  <div class="hero-icon"></div>
-
-  <h1>{{ band()?.name }}</h1>
-  <p>{{ band()?.date }}</p>
-
-  <p>
-    {{ band()?.venue }}
-  </p>
-</section>
-
-<section class="photos-section">
-  <h2>Photos</h2>
-
-  <div class="photo-grid">
-    @for (photo of band()?.photoUrls ?? []; track photo) {
-      <div class="photo-item">
-        <img [src]="photo" alt="Concert photo" (click)="selectedPhoto.set(photo)" />
-
-        <button class="delete-photo-btn" (click)="deletePhoto(photo, $event)">X</button>
+@if (loading()) {
+  <section class="loading-state">
+    <p>Loading concert...</p>
+  </section>
+} @else if (band()) {
+  <section class="hero">
+    @if (band()!.tourName) {
+      <div class="tour-name">
+        {{ band()!.tourName }}
       </div>
-    } @empty {
-      <p>No photos uploaded yet.</p>
     }
-  </div>
-</section>
 
-<label class="upload-box">
-  Upload photos
-  <input type="file" accept="image/*" multiple (change)="uploadPhotos($event)" />
-</label>
+    <h1>
+      {{ band()!.headliner }}
+    </h1>
+
+    @if (band()!.supportArtists?.length) {
+      <div class="support-section">
+        <span class="support-label">with</span>
+
+        <div class="support-artists">
+          @for (artist of band()!.supportArtists; track artist; let last = $last) {
+            <span>
+              {{ artist }}
+              @if (!last) {
+                <span class="separator"> • </span>
+              }
+            </span>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="concert-meta">
+      <span>{{ band()!.date }}</span>
+
+      <span class="meta-separator">•</span>
+
+      <span>{{ band()!.venue }}</span>
+
+      <span class="meta-separator">•</span>
+
+      <span>{{ band()!.city }}</span>
+    </div>
+
+    @if (band()!.festival) {
+      <div class="festival">
+        {{ band()!.festival }}
+      </div>
+    }
+  </section>
+
+  <section class="photos-section">
+    <div class="section-header">
+      <div>
+        <h2>Photos</h2>
+        <p>Memories from this concert.</p>
+      </div>
+
+      <label class="upload-box">
+        @if (uploading()) {
+          Uploading...
+        } @else {
+          + Upload photos
+        }
+
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          [disabled]="uploading()"
+          (change)="uploadPhotos($event)"
+        />
+      </label>
+    </div>
+
+    <div class="photo-grid">
+      @for (photo of band()!.photoUrls ?? []; track photo) {
+        <div class="photo-item">
+          <img [src]="photo" alt="Concert photo" (click)="selectedPhoto.set(photo)" />
+
+          <button
+            class="delete-photo-btn"
+            (click)="deletePhoto(photo, $event)"
+            aria-label="Delete photo"
+          >
+            ×
+          </button>
+        </div>
+      } @empty {
+        <div class="empty-photos">
+          <p>No photos uploaded yet.</p>
+          <small>Add some photos from the concert.</small>
+        </div>
+      }
+    </div>
+  </section>
+}
+
 @if (selectedPhoto()) {
   <div class="photo-overlay" (click)="selectedPhoto.set(null)">
-    <img [src]="selectedPhoto()!" (click)="$event.stopPropagation()" />
+    <img [src]="selectedPhoto()!" alt="Concert photo" (click)="$event.stopPropagation()" />
   </div>
 }

@@ -18,9 +18,13 @@
   color: rgba(187, 225, 250, 0.85);
 
   min-width: 380px;
+  max-height: 85vh;
+  overflow-y: auto;
 
   animation: modalIn 0.18s ease-out;
 }
+
+/* HEADER */
 
 .dialog-header h2 {
   margin: 0 0 16px 0;
@@ -32,11 +36,15 @@
     0 0 25px rgba(121, 44, 162, 0.15);
 }
 
+/* FORM */
+
 .form {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
+
+/* NORMAL FIELDS */
 
 .field {
   display: flex;
@@ -44,7 +52,19 @@
   gap: 6px;
 }
 
-.field input {
+.field label,
+.support-header label {
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  color: rgba(187, 225, 250, 0.85);
+}
+
+.field input,
+.support-row input {
+  box-sizing: border-box;
+  width: 100%;
+
   background: rgba(27, 18, 48, 0.4);
 
   border: 1px solid rgba(193, 51, 131, 0.2);
@@ -54,11 +74,22 @@
 
   color: #bbe1fa;
 
-  transition: all 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
 }
 
-.field input:focus {
+.field input::placeholder,
+.support-row input::placeholder {
+  color: rgba(187, 225, 250, 0.35);
+}
+
+.field input:focus,
+.support-row input:focus {
   outline: none;
+
+  background: rgba(27, 18, 48, 0.65);
 
   border-color: #c13383;
 
@@ -66,6 +97,125 @@
     0 0 10px rgba(193, 51, 131, 0.25),
     0 0 20px rgba(121, 44, 162, 0.15);
 }
+
+/* SUPPORT ARTISTS */
+
+.support-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 12px;
+
+  border: 1px solid rgba(193, 51, 131, 0.12);
+  border-radius: 12px;
+
+  background: rgba(121, 44, 162, 0.04);
+}
+
+.support-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.support-header span {
+  font-size: 0.7rem;
+
+  color: rgba(187, 225, 250, 0.4);
+
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* INDIVIDUAL SUPPORT ARTIST */
+
+.support-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+
+  align-items: center;
+
+  gap: 8px;
+
+  margin-top: 8px;
+}
+
+/* REMOVE SUPPORT */
+
+.remove-support-btn {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid rgba(255, 107, 107, 0.2);
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: rgba(255, 107, 107, 0.7);
+
+  font-size: 1.2rem;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.remove-support-btn:hover {
+  color: #ff6b6b;
+
+  background: rgba(255, 107, 107, 0.1);
+
+  border-color: rgba(255, 107, 107, 0.4);
+
+  box-shadow: 0 0 10px rgba(255, 107, 107, 0.1);
+}
+
+/* ADD SUPPORT */
+
+.add-support-btn {
+  align-self: flex-start;
+
+  margin-top: 4px;
+  padding: 7px 10px;
+
+  border: 1px solid rgba(193, 51, 131, 0.2);
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: #c13383;
+
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.add-support-btn:hover {
+  background: rgba(193, 51, 131, 0.08);
+
+  border-color: rgba(193, 51, 131, 0.4);
+
+  box-shadow: 0 0 10px rgba(193, 51, 131, 0.1);
+}
+
+/* SAVE */
 
 .primary-btn {
   margin-top: 10px;
@@ -82,12 +232,15 @@
 
   cursor: pointer;
 
-  transition: 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
 
   box-shadow: 0 0 15px rgba(193, 51, 131, 0.25);
 }
 
-.primary-btn:hover {
+.primary-btn:hover:not(:disabled) {
   transform: translateY(-1px);
 
   box-shadow:
@@ -95,7 +248,16 @@
     0 0 30px rgba(121, 44, 162, 0.2);
 }
 
+.primary-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* CLOSE */
+
 .close-btn {
+  width: 100%;
+
   margin-top: 12px;
 
   background: transparent;
@@ -110,22 +272,60 @@
 
   cursor: pointer;
 
-  transition: 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .close-btn:hover {
   background: rgba(193, 51, 131, 0.1);
+  border-color: rgba(193, 51, 131, 0.4);
 }
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  :host {
+    box-sizing: border-box;
+
+    min-width: 0;
+    width: 100%;
+
+    padding: 18px;
+
+    max-height: 85vh;
+  }
+
+  .support-section {
+    padding: 10px;
+  }
+
+  .support-row {
+    grid-template-columns: minmax(0, 1fr) 34px;
+  }
+
+  .remove-support-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* ANIMATION */
 
 @keyframes modalIn {
   from {
     opacity: 0;
+
     transform: scale(0.96);
+
     filter: blur(4px);
   }
+
   to {
     opacity: 1;
+
     transform: scale(1);
+
     filter: blur(0);
   }
 }

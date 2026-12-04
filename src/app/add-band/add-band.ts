@@ -1,11 +1,11 @@
-import { provideNativeDateAdapter } from '@angular/material/core';
-import { Component, inject, signal } from '@angular/core';
-import { ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -30,37 +30,95 @@ import { Band } from '../band.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddBand {
-  // MODE: add or edit
   mode = signal<'add' | 'edit'>('add');
 
   private bandService = inject(BandService);
   private snackBar = inject(MatSnackBar);
-  private dialogRef = inject(MatDialogRef<AddBand>, { optional: true });
-  private data = inject(MAT_DIALOG_DATA, { optional: true });
 
-  // FORM
+  private dialogRef = inject(MatDialogRef<AddBand>, {
+    optional: true,
+  });
+
+  private data = inject(MAT_DIALOG_DATA, {
+    optional: true,
+  });
+
   protected signUpForm = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: Validators.required }),
-    city: new FormControl('', { nonNullable: true, validators: Validators.required }),
-    date: new FormControl<Date | null>(null, { validators: Validators.required }),
-    venue: new FormControl('', { nonNullable: true }),
+    headliner: new FormControl('', {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
+
+    supportArtists: new FormArray<FormControl<string>>([]),
+
+    tourName: new FormControl('', {
+      nonNullable: true,
+    }),
+
+    festival: new FormControl('', {
+      nonNullable: true,
+    }),
+
+    city: new FormControl('', {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
+    country: new FormControl('Sweden', {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
+
+    date: new FormControl<Date | null>(null, {
+      validators: Validators.required,
+    }),
+
+    venue: new FormControl('', {
+      nonNullable: true,
+    }),
   });
 
   constructor() {
-    // set mode (add/edit)
     if (this.data?.mode) {
       this.mode.set(this.data.mode);
     }
 
-    // preload form when editing
     if (this.data?.band) {
+      const band: Band = this.data.band;
+
       this.signUpForm.patchValue({
-        name: this.data.band.name,
-        city: this.data.band.city,
-        venue: this.data.band.venue,
-        date: new Date(this.data.band.date),
+        headliner: band.headliner,
+        tourName: band.tourName ?? '',
+        festival: band.festival ?? '',
+        city: band.city,
+        country: band.country ?? 'Sweden',
+        venue: band.venue,
+        date: new Date(band.date),
+      });
+
+      band.supportArtists?.forEach((artist) => {
+        this.supportArtists.push(
+          new FormControl(artist, {
+            nonNullable: true,
+          }),
+        );
       });
     }
+  }
+
+  get supportArtists(): FormArray<FormControl<string>> {
+    return this.signUpForm.controls.supportArtists;
+  }
+
+  addSupportArtist() {
+    this.supportArtists.push(
+      new FormControl('', {
+        nonNullable: true,
+      }),
+    );
+  }
+
+  removeSupportArtist(index: number) {
+    this.supportArtists.removeAt(index);
   }
 
   closeModal() {
@@ -68,7 +126,9 @@ export class AddBand {
   }
 
   async save() {
-    if (!this.signUpForm.valid) return;
+    if (!this.signUpForm.valid) {
+      return;
+    }
 
     const form = this.signUpForm.getRawValue();
 
@@ -80,35 +140,56 @@ export class AddBand {
         String(form.date.getDate()).padStart(2, '0')
       : '';
 
-    // EDIT MODE
+    const supportArtists = form.supportArtists
+      .map((artist) => artist.trim())
+      .filter((artist) => artist.length > 0);
+
+    // EDIT
     if (this.mode() === 'edit' && this.data?.band) {
       const updatedBand: Band = {
         ...this.data.band,
-        name: form.name,
-        city: form.city,
+
+        headliner: form.headliner.trim(),
+        supportArtists,
+        tourName: form.tourName.trim(),
+        festival: form.festival.trim(),
+
+        city: form.city.trim(),
+        country: form.country.trim(),
         date: formattedDate,
-        venue: form.venue ?? '',
+        venue: form.venue.trim(),
+
         status: this.data.band.status ?? 'attended',
       };
 
       await this.bandService.updateRecord(updatedBand);
-      this.snackBar.open('Band updated successfully!', 'Close', {
+
+      this.snackBar.open('Concert updated successfully!', 'Close', {
         duration: 3000,
         horizontalPosition: 'center',
         verticalPosition: 'bottom',
       });
-    } else {
+    }
+
+    // ADD
+    else {
       const newBand: Omit<Band, 'id'> = {
-        name: form.name,
-        city: form.city,
+        headliner: form.headliner.trim(),
+        supportArtists,
+        tourName: form.tourName.trim(),
+        festival: form.festival.trim(),
+
+        city: form.city.trim(),
+        country: form.country.trim(),
         date: formattedDate,
-        venue: form.venue ?? '',
-        festival: '',
+        venue: form.venue.trim(),
+
         status: this.data?.status ?? 'attended',
       };
 
       await this.bandService.addBand(newBand);
-      this.snackBar.open('Band added successfully!', 'Close', {
+
+      this.snackBar.open('Concert added successfully!', 'Close', {
         duration: 3000,
         horizontalPosition: 'center',
         verticalPosition: 'bottom',

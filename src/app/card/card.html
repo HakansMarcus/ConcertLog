@@ -24,13 +24,38 @@
     </button>
   </mat-menu>
 
+  <!-- FESTIVAL / TOUR -->
+  @if (band().festival) {
+    <div class="tour-name">
+      {{ band().festival }}
+    </div>
+  } @else if (band().tourName) {
+    <div class="tour-name">
+      {{ band().tourName }}
+    </div>
+  }
+  <!-- HEADLINER -->
   <div class="band-name">
-    {{ band().name }}
+    {{ band().headliner }}
   </div>
 
-  <div class="meta">{{ band().date }} • {{ band().venue }} • {{ band().city }}</div>
+  <!-- SUPPORT ARTISTS -->
+  @if (band().supportArtists?.length) {
+    <div class="support-artists">
+      <span class="support-label">with</span>
 
-  @if (band().festival) {
-    <div class="meta festival">Festival: {{ band().festival }}</div>
+      @for (artist of band().supportArtists; track artist; let last = $last) {
+        <span class="support-artist">
+          {{ artist }}
+
+          @if (!last) {
+            <span class="separator"> • </span>
+          }
+        </span>
+      }
+    </div>
   }
+
+  <!-- DATE / VENUE / CITY -->
+  <div class="meta">{{ band().date }} • {{ band().venue }} • {{ band().city }}</div>
 </div>

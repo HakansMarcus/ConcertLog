@@ -3,66 +3,123 @@
     <h1>Upcoming Concerts</h1>
     <p>Concerts you are looking forward to.</p>
   </header>
+
   <div class="planned-actions">
     <app-searchbar (search)="updateSearch($event)"></app-searchbar>
 
     <button class="add-planned-btn" (click)="openModal()">Add planned concert</button>
   </div>
-  @if (nextConcert()) {
+
+  @if (nextConcert(); as next) {
     <section class="next-card">
       <p class="eyebrow">Next up</p>
 
-      <h2>{{ nextConcert().name }}</h2>
+      @if (next.tourName) {
+        <p class="tour-name">
+          {{ next.tourName }}
+        </p>
+      }
 
-      <p class="meta">
-        {{ nextConcert().date }} • {{ nextConcert().venue }} • {{ nextConcert().city }}
-      </p>
+      <h2>{{ next.headliner }}</h2>
 
-      <div class="countdown">{{ daysUntil(nextConcert().date) }} days left</div>
+      @if (next.supportArtists?.length) {
+        <p class="support-artists">
+          <span>with</span>
+          {{ next.supportArtists?.join(' • ') }}
+        </p>
+      }
+
+      <p class="meta">{{ next.date }} • {{ next.venue }} • {{ next.city }}</p>
+
+      <div class="countdown">
+        @if (daysUntil(next.date) === 0) {
+          Concert day!
+        } @else {
+          {{ daysUntil(next.date) }} days left
+        }
+      </div>
     </section>
   }
 
   <section class="planned-list">
-    <h2>All upcoming</h2>
+    <h2>All planned concerts</h2>
 
     @for (concert of filteredUpcomingConcerts(); track concert.id) {
       <article class="planned-card">
         <div class="concert-info">
-          <h3>{{ concert.name }}</h3>
-          <p>{{ concert.date }} • {{ concert.city }} • {{ concert.venue }}</p>
+          @if (concert.tourName) {
+            <div class="tour-name">
+              {{ concert.tourName }}
+            </div>
+          }
+
+          <h3>{{ concert.headliner }}</h3>
+
+          @if (concert.supportArtists?.length) {
+            <div class="support-artists">
+              <span>with</span>
+              {{ concert.supportArtists?.join(' • ') }}
+            </div>
+          }
+
+          <p>
+            {{ concert.date }} • {{ concert.city }} •
+            {{ concert.venue }}
+          </p>
         </div>
 
-        <div class="concert-countdown">
-          <span>{{ daysUntil(concert.date) }}</span>
-          <small>days left</small>
+        <div
+          class="concert-countdown"
+          [class.overdue]="daysUntil(concert.date) < 0"
+          [class.today]="daysUntil(concert.date) === 0"
+        >
+          @if (daysUntil(concert.date) < 0) {
+            <div class="countdown-main">
+              <span class="countdown-number">
+                {{ -daysUntil(concert.date) }}
+              </span>
+              <span class="countdown-unit">DAYS</span>
+            </div>
+            <span class="countdown-label">OVERDUE</span>
+          } @else if (daysUntil(concert.date) === 0) {
+            <span class="countdown-today">TODAY</span>
+            <span class="countdown-label">CONCERT DAY</span>
+          } @else {
+            <div class="countdown-main">
+              <span class="countdown-number">
+                {{ daysUntil(concert.date) }}
+              </span>
+              <span class="countdown-unit">DAYS</span>
+            </div>
+            <span class="countdown-label">LEFT</span>
+          }
         </div>
 
-        <!-- 3-dot menu -->
         <button class="menu-btn" [matMenuTriggerFor]="concertMenu" aria-label="Concert options">
           <mat-icon>more_vert</mat-icon>
         </button>
 
         <mat-menu #concertMenu="matMenu">
-          <button mat-menu-item (click)="markAsAttended(concert)">
-            <mat-icon>check</mat-icon>
-            <span>Attended</span>
+          <button mat-menu-item class="attended-menu-item" (click)="markAsAttended(concert)">
+            <mat-icon class="menu-icon">check_circle</mat-icon>
+            <span>Mark as attended</span>
           </button>
 
-          <button mat-menu-item (click)="editConcert(concert)">
-            <mat-icon>edit</mat-icon>
+          <button mat-menu-item class="edit-menu-item" (click)="editConcert(concert)">
+            <mat-icon class="menu-icon">edit</mat-icon>
             <span>Edit</span>
           </button>
 
           <button mat-menu-item class="delete-menu-item" (click)="deleteConcert(concert)">
-            <mat-icon>delete</mat-icon>
+            <mat-icon class="menu-icon">delete</mat-icon>
             <span>Delete</span>
           </button>
         </mat-menu>
       </article>
     } @empty {
       <div class="empty-state">
-        <p>No upcoming concerts yet.</p>
-        <small>Add a future concert to start planning.</small>
+        <p>No planned concerts yet.</p>
+        <small>Add a concert to start planning.</small>
       </div>
     }
   </section>

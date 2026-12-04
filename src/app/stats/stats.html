@@ -11,13 +11,38 @@
     </article>
 
     <article class="stat-card">
+      <h3>Artist Performances</h3>
+
+      <span>{{ totalArtistPerformances() }}</span>
+
+      <small class="stat-breakdown">
+        {{ concertArtistPerformances() }} concerts · {{ festivalArtistPerformances() }} festivals
+      </small>
+    </article>
+
+    <article class="stat-card">
       <h3>Unique Artists</h3>
+
       <span>{{ uniqueArtists() }}</span>
+
+      <small class="stat-breakdown">
+        {{ uniqueConcertArtists() }} concerts · {{ uniqueFestivalOnlyArtists() }} festival-only
+      </small>
     </article>
 
     <article class="stat-card">
       <h3>Cities Visited</h3>
       <span>{{ uniqueCities() }}</span>
+    </article>
+
+    <article class="stat-card">
+      <h3>Festival Visits</h3>
+      <span>{{ festivalVisits() }}</span>
+    </article>
+
+    <article class="stat-card">
+      <h3>Unique Festivals</h3>
+      <span>{{ uniqueFestivals() }}</span>
     </article>
 
     <article class="stat-card">
@@ -55,8 +80,11 @@
       @for (artist of topArtists(); track artist.label) {
         <li>
           <span>{{ artist.label }}</span>
-          <span>{{ artist.count }} concerts</span>
+
+          <span> {{ artist.count }} times seen </span>
         </li>
+      } @empty {
+        <li>No artist data yet.</li>
       }
     </ul>
   </section>
@@ -98,8 +126,14 @@
       <h2>First Concert</h2>
 
       @if (firstConcert()) {
-        <p>{{ firstConcert().name }}</p>
-        <small>{{ firstConcert().date }} • {{ firstConcert().city }}</small>
+        <p>
+          {{ firstConcert().headliner }}
+        </p>
+
+        <small>
+          {{ firstConcert().date }} •
+          {{ firstConcert().city }}
+        </small>
       } @else {
         <p>No data yet.</p>
       }
@@ -109,8 +143,14 @@
       <h2>Latest Concert</h2>
 
       @if (latestConcert()) {
-        <p>{{ latestConcert().name }}</p>
-        <small>{{ latestConcert().date }} • {{ latestConcert().city }}</small>
+        <p>
+          {{ latestConcert().headliner }}
+        </p>
+
+        <small>
+          {{ latestConcert().date }} •
+          {{ latestConcert().city }}
+        </small>
       } @else {
         <p>No data yet.</p>
       }

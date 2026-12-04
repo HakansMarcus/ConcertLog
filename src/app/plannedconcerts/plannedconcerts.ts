@@ -2,19 +2,18 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 
 import { BandService } from '../../band.service';
 import { Searchbar } from '../searchbar/searchbar';
 import { AddBand } from '../add-band/add-band';
 import { DeleteConfirmationComponent } from '../delete-modal/delete-modal';
 import { Band } from '../band.model';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-plannedconcerts',
   standalone: true,
-  imports: [Searchbar, MatIcon, MatMenuModule, MatIconModule],
+  imports: [Searchbar, MatIcon, MatMenuModule],
   templateUrl: './plannedconcerts.html',
   styleUrl: './plannedconcerts.css',
 })
@@ -28,19 +27,41 @@ export class PlannedConcerts {
 
   searchTerm = signal('');
 
-  upcomingConcerts = computed(() => {
-    return this.bands()
+  upcomingConcerts = computed(() =>
+    this.bands()
       .filter((band) => band.status === 'planned')
-      .sort((a, b) => a.date.localeCompare(b.date));
-  });
+      .sort((a, b) => a.date.localeCompare(b.date)),
+  );
 
   filteredUpcomingConcerts = computed(() => {
-    const term = this.searchTerm().toLowerCase();
+    const term = this.searchTerm().trim().toLowerCase();
 
-    return this.upcomingConcerts().filter((band) => band.name.toLowerCase().includes(term));
+    return this.upcomingConcerts().filter((band) => {
+      if (!term) {
+        return true;
+      }
+
+      const headliner = band.headliner.toLowerCase();
+      const tourName = (band.tourName ?? '').toLowerCase();
+      const city = band.city.toLowerCase();
+      const venue = band.venue.toLowerCase();
+
+      const supportMatch =
+        band.supportArtists?.some((artist) => artist.toLowerCase().includes(term)) ?? false;
+
+      return (
+        headliner.includes(term) ||
+        supportMatch ||
+        tourName.includes(term) ||
+        city.includes(term) ||
+        venue.includes(term)
+      );
+    });
   });
 
-  nextConcert = computed(() => this.upcomingConcerts()[0]);
+  nextConcert = computed(() =>
+    this.upcomingConcerts().find((concert) => this.daysUntil(concert.date) >= 0),
+  );
 
   updateSearch(term: string) {
     this.searchTerm.set(term);
@@ -70,7 +91,9 @@ export class PlannedConcerts {
   }
 
   deleteConcert(concert: Band) {
-    if (!concert.id) return;
+    if (!concert.id) {
+      return;
+    }
 
     const dialogRef = this.dialog.open(DeleteConfirmationComponent, {
       width: '350px',
@@ -79,7 +102,9 @@ export class PlannedConcerts {
     });
 
     dialogRef.afterClosed().subscribe(async (confirmed: boolean) => {
-      if (!confirmed) return;
+      if (!confirmed) {
+        return;
+      }
 
       await this.bandService.deleteRecord(concert.id!);
     });
@@ -93,11 +118,15 @@ export class PlannedConcerts {
   }
 
   daysUntil(dateString: string): number {
+    const [year, month, day] = dateString.split('-').map(Number);
+
+    const concertDate = new Date(year, month - 1, day);
     const today = new Date();
-    const concertDate = new Date(dateString);
+
+    today.setHours(0, 0, 0, 0);
 
     const diff = concertDate.getTime() - today.getTime();
 
-    return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    return Math.round(diff / 86400000);
   }
 }

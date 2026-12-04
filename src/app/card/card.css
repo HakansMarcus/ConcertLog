@@ -29,7 +29,24 @@
     0 0 18px rgba(121, 44, 162, 0.08);
 }
 
-/* ARTIST */
+/* TOUR */
+
+.tour-name {
+  margin-bottom: 0.35rem;
+  padding-right: 1rem;
+
+  color: #c13383;
+
+  font-size: 0.7rem;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+
+  line-height: 1.3;
+}
+
+/* HEADLINER */
 
 .band-name {
   padding-right: 1rem;
@@ -42,10 +59,39 @@
   line-height: 1.3;
 }
 
+/* SUPPORT ARTISTS */
+
+.support-artists {
+  margin-top: 0.35rem;
+  padding-right: 1rem;
+
+  color: rgba(187, 225, 250, 0.72);
+
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.support-label {
+  margin-right: 0.3rem;
+
+  color: rgba(187, 225, 250, 0.4);
+
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.support-artist {
+  color: rgba(187, 225, 250, 0.72);
+}
+
+.separator {
+  color: rgba(193, 51, 131, 0.65);
+}
+
 /* DATE / VENUE / CITY */
 
 .meta {
-  margin-top: 0.55rem;
+  margin-top: 0.65rem;
 
   color: #bbe1fa;
 
@@ -111,13 +157,70 @@
   text-align: center;
 }
 
-/* ICONS INSIDE MENU */
+/* MENU */
 
 .menu-icon {
   margin-right: 12px;
 
   font-size: 19px;
   vertical-align: middle;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* EDIT HOVER */
+
+::ng-deep .mat-mdc-menu-item:hover {
+  background: rgba(121, 44, 162, 0.16) !important;
+  color: #bbe1fa !important;
+}
+
+::ng-deep .mat-mdc-menu-item:hover .menu-icon {
+  color: #c13383;
+  transform: scale(1.1);
+}
+
+/* DELETE HOVER */
+
+::ng-deep .mat-mdc-menu-item.delete-menu-item:hover {
+  background: rgba(224, 84, 84, 0.14) !important;
+  color: #ff6b6b !important;
+}
+
+::ng-deep .mat-mdc-menu-item.delete-menu-item:hover .menu-icon {
+  color: #ff6b6b;
+  transform: scale(1.1);
+}
+
+::ng-deep .mat-mdc-menu-panel {
+  background: rgba(18, 11, 32, 0.97) !important;
+
+  border: 1px solid rgba(193, 51, 131, 0.3) !important;
+  border-radius: 12px !important;
+
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.45),
+    0 0 20px rgba(121, 44, 162, 0.15) !important;
+
+  backdrop-filter: blur(14px);
+}
+
+::ng-deep .mat-mdc-menu-content {
+  padding: 6px !important;
+}
+
+::ng-deep .mat-mdc-menu-item {
+  min-height: 42px !important;
+
+  border-radius: 8px !important;
+
+  color: #bbe1fa !important;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 /* MOBILE */
@@ -129,8 +232,23 @@
     padding: 1.1rem 3rem 1.1rem 1.1rem;
   }
 
+  .tour-name {
+    padding-right: 0.5rem;
+
+    font-size: 0.62rem;
+    letter-spacing: 1.2px;
+  }
+
   .band-name {
     font-size: 1.05rem;
+  }
+
+  .support-artists {
+    font-size: 0.76rem;
+  }
+
+  .support-label {
+    font-size: 0.7rem;
   }
 
   .meta {

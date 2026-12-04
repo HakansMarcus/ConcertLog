@@ -1,32 +1,31 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
 
 import { BandService } from '../../band.service';
 import { Searchbar } from '../searchbar/searchbar';
-import { MatIcon } from '@angular/material/icon';
 import { AddBand } from '../add-band/add-band';
-import { MatDialog } from '@angular/material/dialog';
 import { Card } from '../card/card';
 
 @Component({
   selector: 'app-home',
+  standalone: true,
   imports: [Searchbar, MatIcon, Card],
   templateUrl: './home.html',
   styleUrl: './home.css',
-  standalone: true,
 })
 export class Home {
   private bandService = inject(BandService);
+  private dialog = inject(MatDialog);
+
   sortDirection = signal<'desc' | 'asc'>('desc');
   viewMode = signal<'list' | 'grid'>('list');
-  private dialog = inject(MatDialog);
+  searchTerm = signal('');
 
   bands = toSignal(this.bandService.getBands(), {
     initialValue: [],
   });
-
-  searchTerm = signal('');
-  sortByDate = signal(false);
 
   protected openModal() {
     this.dialog.open(AddBand, {
@@ -37,19 +36,49 @@ export class Home {
   }
 
   filteredBands = computed(() => {
-    const term = this.searchTerm().toLowerCase();
+    const term = this.searchTerm().trim().toLowerCase();
 
-    let result = this.bands().filter(
-      (b) => (b.status === 'attended' || !b.status) && b.name.toLowerCase().includes(term),
-    );
-    result = [...result].sort((a, b) => {
-      return this.sortDirection() === 'desc'
-        ? b.date.localeCompare(a.date)
-        : a.date.localeCompare(b.date);
+    let result = this.bands().filter((band) => {
+      const isAttended = band.status === 'attended' || !band.status;
+
+      if (!isAttended) {
+        return false;
+      }
+
+      if (!term) {
+        return true;
+      }
+
+      const headliner = band.headliner.toLowerCase();
+
+      const tourName = (band.tourName ?? '').toLowerCase();
+
+      const venue = band.venue.toLowerCase();
+
+      const city = band.city.toLowerCase();
+
+      const supportMatch =
+        band.supportArtists?.some((artist) => artist.toLowerCase().includes(term)) ?? false;
+
+      return (
+        headliner.includes(term) ||
+        supportMatch ||
+        tourName.includes(term) ||
+        venue.includes(term) ||
+        city.includes(term)
+      );
     });
+
+    result = [...result].sort((a, b) =>
+      this.sortDirection() === 'desc' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date),
+    );
 
     return result;
   });
+
+  totalConcerts = computed(
+    () => this.bands().filter((band) => band.status === 'attended' || !band.status).length,
+  );
 
   updateSearch(term: string) {
     this.searchTerm.set(term);
@@ -66,8 +95,4 @@ export class Home {
   setListView() {
     this.viewMode.set('list');
   }
-
-  totalConcerts = computed(
-    () => this.bands().filter((b) => b.status === 'attended' || !b.status).length,
-  );
 }

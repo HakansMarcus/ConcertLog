@@ -1,33 +1,98 @@
 <article class="dialog">
   <header class="dialog-header">
-    <h2>{{ mode() }}</h2>
+    <h2>{{ mode() === 'edit' ? 'Edit concert' : 'Add concert' }}</h2>
   </header>
 
   <form [formGroup]="signUpForm" class="form">
+    <!-- HEADLINER -->
     <div class="field">
-      <label>Artist</label>
-      <input matInput type="text" formControlName="name" />
+      <label>Headliner *</label>
+      <input matInput type="text" formControlName="headliner" placeholder="The Amity Affliction" />
     </div>
 
-    <div class="field">
-      <label>City</label>
-      <input matInput type="text" formControlName="city" />
+    <!-- SUPPORT ARTISTS -->
+    <div class="support-section">
+      <div class="support-header">
+        <label>Support artists</label>
+        <span>Optional</span>
+      </div>
+
+      <div formArrayName="supportArtists">
+        @for (artist of supportArtists.controls; track artist; let i = $index) {
+          <div class="support-row">
+            <input matInput type="text" [formControlName]="i" placeholder="Support artist" />
+
+            <button
+              type="button"
+              class="remove-support-btn"
+              (click)="removeSupportArtist(i)"
+              aria-label="Remove support artist"
+            >
+              ×
+            </button>
+          </div>
+        }
+      </div>
+
+      <button type="button" class="add-support-btn" (click)="addSupportArtist()">
+        + Add support artist
+      </button>
     </div>
 
+    <!-- TOUR -->
+    <div class="field">
+      <label>Tour name</label>
+      <input
+        matInput
+        type="text"
+        formControlName="tourName"
+        placeholder="Everyone Loves You... Tour"
+      />
+    </div>
+
+    <!-- FESTIVAL -->
+    <div class="field">
+      <label>Festival</label>
+      <input
+        matInput
+        type="text"
+        formControlName="festival"
+        placeholder="Sweden Rock Festival 2023"
+      />
+    </div>
+
+    <!-- CITY -->
+    <div class="field">
+      <label>City *</label>
+      <input matInput type="text" formControlName="city" placeholder="Stockholm" />
+    </div>
+
+    <!-- COUNTRY -->
+    <div class="field">
+      <label>Country *</label>
+      <input matInput type="text" formControlName="country" placeholder="Sweden" />
+    </div>
+
+    <!-- VENUE -->
     <div class="field">
       <label>Venue</label>
-      <input matInput type="text" formControlName="venue" />
+      <input matInput type="text" formControlName="venue" placeholder="Debaser" />
     </div>
 
+    <!-- DATE -->
     <div class="field">
-      <label>Date</label>
+      <label>Date *</label>
+
       <input matInput [matDatepicker]="picker" formControlName="date" />
 
       <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+
       <mat-datepicker #picker></mat-datepicker>
     </div>
 
-    <button class="primary-btn" type="button" (click)="save()">Save</button>
+    <button class="primary-btn" type="button" (click)="save()" [disabled]="signUpForm.invalid">
+      {{ mode() === 'edit' ? 'Save changes' : 'Add concert' }}
+    </button>
   </form>
 
   <button class="close-btn" (click)="closeModal()">Close</button>

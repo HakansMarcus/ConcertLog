@@ -1,39 +1,246 @@
-.hero {
-  text-align: center;
-  padding: 3rem;
-  border-radius: 20px;
-  background: linear-gradient(135deg, var(--surface), var(--surface-hover));
-  margin-bottom: 2rem;
+:host {
+  display: block;
+
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2.5rem 0 4rem;
 }
+
+/* HERO */
+
+.hero {
+  position: relative;
+
+  padding: 3.5rem 2rem;
+
+  text-align: center;
+
+  border: 1px solid rgba(193, 51, 131, 0.25);
+  border-radius: 20px;
+
+  background:
+    radial-gradient(circle at top, rgba(121, 44, 162, 0.15), transparent 45%),
+    rgba(18, 11, 32, 0.78);
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.2),
+    0 0 25px rgba(121, 44, 162, 0.08);
+
+  overflow: hidden;
+}
+
+/* TOUR */
+
+.tour-name {
+  margin-bottom: 0.8rem;
+
+  color: #c13383;
+
+  font-size: 0.78rem;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* HEADLINER */
 
 .hero h1 {
-  font-size: 3rem;
-  margin: 0.5rem 0;
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
+
+  line-height: 1.1;
+
+  text-shadow:
+    0 0 15px rgba(193, 51, 131, 0.2),
+    0 0 35px rgba(121, 44, 162, 0.15);
 }
 
-.hero-icon {
-  font-size: 4rem;
+/* SUPPORT */
+
+.support-section {
+  margin-top: 1rem;
 }
+
+.support-label {
+  display: block;
+
+  margin-bottom: 0.25rem;
+
+  color: rgba(187, 225, 250, 0.4);
+
+  font-size: 0.72rem;
+  font-style: italic;
+
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.support-artists {
+  color: rgba(187, 225, 250, 0.78);
+
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.separator {
+  color: rgba(193, 51, 131, 0.7);
+}
+
+/* CONCERT INFO */
+
+.concert-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 0.55rem;
+
+  margin-top: 1.5rem;
+
+  color: #bbe1fa;
+
+  font-size: 0.95rem;
+}
+
+.meta-separator {
+  color: rgba(193, 51, 131, 0.75);
+}
+
+.festival {
+  display: inline-block;
+
+  margin-top: 1rem;
+  padding: 0.35rem 0.7rem;
+
+  border: 1px solid rgba(193, 51, 131, 0.25);
+  border-radius: 20px;
+
+  background: rgba(193, 51, 131, 0.08);
+
+  color: #c13383;
+
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* PHOTOS */
 
 .photos-section {
-  text-align: center;
-  margin-top: 2rem;
+  margin-top: 2.5rem;
 }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 1rem;
+
+  margin-bottom: 1.25rem;
+}
+
+.section-header h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 1.5rem;
+}
+
+.section-header p {
+  margin: 0.3rem 0 0;
+
+  color: rgba(187, 225, 250, 0.5);
+
+  font-size: 0.85rem;
+}
+
+/* UPLOAD */
+
+.upload-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0.7rem 1rem;
+
+  border-radius: 10px;
+
+  background: linear-gradient(135deg, #792ca2, #c13383);
+
+  color: #ffffff;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  box-shadow: 0 0 15px rgba(193, 51, 131, 0.2);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.upload-box:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 0 18px rgba(193, 51, 131, 0.35),
+    0 0 25px rgba(121, 44, 162, 0.15);
+}
+
+.upload-box input {
+  display: none;
+}
+
+/* PHOTO GRID */
+
+.photo-grid {
+  display: grid;
+
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+
+  gap: 1rem;
+}
+
 .photo-item {
   position: relative;
-  width: 160px;
+
+  overflow: hidden;
+
+  aspect-ratio: 1 / 1;
+
+  border: 1px solid rgba(193, 51, 131, 0.18);
+  border-radius: 14px;
+
+  background: rgba(18, 11, 32, 0.7);
 }
 
 .photo-item img {
   display: block;
 
   width: 100%;
-  height: 170px;
+  height: 100%;
 
   object-fit: cover;
 
-  border-radius: 14px;
+  cursor: pointer;
+
+  transition: transform 0.25s ease;
 }
+
+.photo-item:hover img {
+  transform: scale(1.04);
+}
+
+/* DELETE PHOTO */
 
 .delete-photo-btn {
   position: absolute;
@@ -50,75 +257,153 @@
   align-items: center;
   justify-content: center;
 
-  border: none;
+  padding: 0;
+
+  border: 1px solid rgba(255, 107, 107, 0.35);
   border-radius: 50%;
+
+  background: rgba(18, 11, 32, 0.85);
+
+  color: #ff6b6b;
+
+  font-size: 18px;
 
   cursor: pointer;
 
-  font-size: 16px;
-  font-weight: bold;
+  backdrop-filter: blur(8px);
 
-  color: white;
-  background: rgba(224, 84, 84, 0.95);
-
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-
-  transition: 0.2s;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
 }
 
 .delete-photo-btn:hover {
   transform: scale(1.1);
 
-  background: #e05454;
-}
-.upload-box {
-  display: block;
-  width: fit-content;
-  margin: 1rem auto;
-  padding: 0.8rem 1rem;
-  border-radius: 12px;
-  cursor: pointer;
-  color: white;
-  background: linear-gradient(135deg, #792ca2, #c13383);
+  background: rgba(255, 107, 107, 0.2);
 }
 
-.upload-box input {
-  display: none;
-}
+/* EMPTY */
 
-.photo-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 1rem;
-}
+.empty-photos {
+  grid-column: 1 / -1;
 
-.photo-grid img {
-  width: 160px;
-  height: 170px;
-  object-fit: cover;
+  padding: 3rem 1rem;
+
+  text-align: center;
+
+  border: 1px dashed rgba(193, 51, 131, 0.2);
   border-radius: 14px;
-  cursor: pointer;
-  transition: 0.25s;
+
+  color: rgba(187, 225, 250, 0.55);
+
+  background: rgba(18, 11, 32, 0.35);
 }
 
-.photo-grid img:hover {
-  transform: scale(1.03);
+.empty-photos p {
+  margin: 0;
 }
+
+.empty-photos small {
+  display: block;
+
+  margin-top: 0.35rem;
+
+  color: rgba(187, 225, 250, 0.35);
+}
+
+/* FULLSCREEN PHOTO */
 
 .photo-overlay {
   position: fixed;
+
   inset: 0;
+
   z-index: 9999;
-  background: rgba(0, 0, 0, 0.9);
+
   display: flex;
   align-items: center;
   justify-content: center;
+
+  padding: 2rem;
+
+  background: rgba(0, 0, 0, 0.92);
+
+  cursor: zoom-out;
+
+  backdrop-filter: blur(8px);
 }
 
 .photo-overlay img {
   max-width: 90vw;
   max-height: 90vh;
+
   border-radius: 16px;
+
+  object-fit: contain;
+
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.6);
+
+  cursor: default;
+}
+
+/* LOADING */
+
+.loading-state {
+  padding: 5rem 1rem;
+
+  text-align: center;
+
+  color: rgba(187, 225, 250, 0.6);
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  :host {
+    width: min(100% - 1rem, 1100px);
+
+    padding-top: 1rem;
+  }
+
+  .hero {
+    padding: 2.5rem 1rem;
+  }
+
+  .tour-name {
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .support-artists {
+    font-size: 0.85rem;
+  }
+
+  .concert-meta {
+    font-size: 0.82rem;
+  }
+
+  .section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .upload-box {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 0.7rem;
+  }
+
+  .photo-overlay {
+    padding: 1rem;
+  }
 }
